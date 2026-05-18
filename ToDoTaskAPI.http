@@ -1,0 +1,48 @@
+@ToDoTaskAPI_HostAddress = http://localhost:5000
+@token = 
+
+### ユーザー登録
+POST {{ToDoTaskAPI_HostAddress}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "Password123"
+}
+
+### ログイン
+# @name login
+POST {{ToDoTaskAPI_HostAddress}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "Password123"
+}
+
+### 自分の情報
+GET {{ToDoTaskAPI_HostAddress}}/auth/me
+Authorization: Bearer {{token}}
+
+### Todo 作成
+POST {{ToDoTaskAPI_HostAddress}}/todos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "買い物に行く",
+  "description": "牛乳と卵",
+  "dueDate": "2026-05-20T00:00:00Z"
+}
+
+### Todo 一覧
+GET {{ToDoTaskAPI_HostAddress}}/todos?search=買い物&isCompleted=false&sortBy=DueDate&sortDirection=asc&pageNumber=1&pageSize=10
+Authorization: Bearer {{token}}
+
+### 完了切り替え
+PATCH {{ToDoTaskAPI_HostAddress}}/todos/{id}/complete
+Authorization: Bearer {{token}}
+
+### Admin 全 Todo 一覧
+GET {{ToDoTaskAPI_HostAddress}}/admin/todos?pageNumber=1&pageSize=20
+Authorization: Bearer {{token}}

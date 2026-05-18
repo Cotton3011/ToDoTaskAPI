@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: todotask-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: todotaskdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d todotaskdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: todotask-api
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=todotaskdb;Username=postgres;Password=postgres"
+      Jwt__Key: "ToDoTaskAPI-Super-Secret-Key-At-Least-32-Chars!"
+      Jwt__Issuer: "ToDoTaskAPI"
+      Jwt__Audience: "ToDoTaskAPI"
+      Jwt__ExpireMinutes: "60"
+      Seed__AdminEmail: "admin@example.com"
+      Seed__AdminPassword: "Admin1234!"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
